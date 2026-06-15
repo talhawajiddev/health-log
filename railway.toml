@@ -1,0 +1,8 @@
+[build]
+buildCommand = "cd server && npm ci"
+
+[deploy]
+startCommand = "cd server && npm start"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 120
+restartPolicyType = "on_failure"

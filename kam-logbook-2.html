@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kam's 12-Week Logbook</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Inter:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0e0f11; --s1: #151618; --s2: #1c1d20; --border: #2a2b2f;
+    --accent: #c8f56a; --red: #ff5f5f; --amber: #f5c842;
+    --text: #e8e9eb; --muted: #7a7d85; --dim: #3a3c42;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .mono { font-family: 'DM Mono', monospace; }
+  .syne { font-family: 'Syne', sans-serif; font-weight: 700; }
+
+  /* HEADER */
+  #header {
+    border-bottom: 1px solid var(--border);
+    padding: 44px 28px 32px; max-width: 900px; margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: .18em; color: var(--muted); text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(38px, 8vw, 72px); line-height: .9;
+    letter-spacing: -.03em; margin-bottom: 20px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .targets {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;
+  }
+
+  .target-chip {
+    background: var(--s1); border: 1px solid var(--border);
+    padding: 5px 10px; font-family: 'DM Mono', monospace; font-size: 11px;
+  }
+
+  .target-chip .tl { color: var(--muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; display: block; }
+  .target-chip .tv { color: var(--accent); }
+
+  /* OVERALL STATS */
+  #overall {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr));
+    gap: 1px; background: var(--border); border: 1px solid var(--border);
+    margin-top: 16px;
+  }
+
+  .stat-cell {
+    background: var(--bg); padding: 12px 14px;
+  }
+
+  .stat-cell .sl { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .stat-cell .sv { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 17px; color: var(--accent); }
+
+  /* MAIN */
+  #main { max-width: 900px; margin: 0 auto; padding: 0 28px 80px; }
+
+  /* WEEK */
+  .week { border-bottom: 1px solid #1a1b1e; }
+
+  .week-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0; cursor: pointer; user-select: none;
+  }
+
+  .week-header:hover .week-label { border-color: var(--accent); }
+
+  .week-label {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: .14em; text-transform: uppercase;
+    padding: 3px 8px; border: 1px solid var(--border);
+    color: var(--muted); white-space: nowrap; flex-shrink: 0;
+    transition: border-color .15s, color .15s;
+  }
+
+  .week-label.current { border-color: var(--accent); color: var(--accent); background: #1a2600; }
+
+  .week-dates { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; flex: 1; }
+
+  .week-dots { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+
+  .week-wt { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--dim); flex-shrink: 0; }
+  .week-wt.filled { color: var(--accent); }
+
+  .week-arrow { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--dim); flex-shrink: 0; }
+
+  /* WEEK BODY */
+  .week-body { display: none; padding-bottom: 20px; }
+  .week-body.open { display: block; }
+
+  /* WEEK WEIGHT ROW */
+  .week-weight-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px; flex-wrap: wrap;
+  }
+
+  .wwr-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+  /* DAY ROWS */
+  .day { border: 1px solid #1a1b1e; margin-bottom: 2px; }
+
+  .day-header {
+    display: grid; grid-template-columns: 70px 90px 1fr auto;
+    align-items: center; gap: 10px; padding: 9px 12px;
+    cursor: pointer; user-select: none;
+  }
+
+  .day-header:hover { background: #111214; }
+
+  .day-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; }
+  .day-date { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+  .day-pills { display: flex; gap: 3px; flex-wrap: wrap; }
+
+  .pill {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: .06em; padding: 2px 5px;
+    border: 1px solid var(--border);
+    background: var(--s2); color: var(--dim);
+  }
+
+  .pill.ok { background: #1a2600; color: var(--accent); border-color: #2a4a00; }
+  .pill.fail { background: #290000; color: var(--red); border-color: #4a0000; }
+
+  .day-summary { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+  .day-summary .ok { color: var(--accent); }
+  .day-summary .fail { color: var(--red); }
+
+  .day-arrow { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--dim); }
+
+  /* DAY FORM */
+  .day-form { display: none; padding: 14px 12px 16px; border-top: 1px solid #1a1b1e; background: #0a0b0d; }
+  .day-form.open { display: block; }
+
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr));
+    gap: 12px; margin-bottom: 12px;
+  }
+
+  .field label {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); display: block; margin-bottom: 5px;
+  }
+
+  .field label span { color: var(--dim); }
+
+  .field input, .field textarea, .field select {
+    width: 100%; background: var(--s2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Mono', monospace; font-size: 12px;
+    padding: 7px 10px; outline: none; border-radius: 0;
+    transition: border-color .15s;
+  }
+
+  .field input:focus, .field textarea:focus { border-color: var(--accent); }
+
+  .field textarea { resize: vertical; min-height: 50px; line-height: 1.5; }
+
+  .field .feedback {
+    font-family: 'DM Mono', monospace; font-size: 10px; margin-top: 4px;
+  }
+
+  .field .feedback.ok { color: var(--accent); }
+  .field .feedback.fail { color: var(--red); }
+
+  .checkbox-row { display: flex; align-items: center; gap: 8px; padding-top: 6px; }
+  .checkbox-row input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .checkbox-row span { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+  .checkbox-row span.checked { color: var(--accent); }
+
+  /* WEEK SUMMARY */
+  .week-summary {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr));
+    gap: 1px; background: var(--border); border: 1px solid var(--border);
+    margin-top: 14px;
+  }
+
+  .ws-cell { background: var(--s1); padding: 10px 12px; }
+  .ws-cell .wsl { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .ws-cell .wsv { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+
+  /* SAVE BAR */
+  #savebar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #0a0b0d; border-top: 1px solid var(--border);
+    padding: 12px 28px; display: flex; align-items: center; gap: 14px;
+    z-index: 100;
+  }
+
+  #save-btn {
+    background: var(--accent); color: #0e0f11;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: .12em; text-transform: uppercase;
+    padding: 10px 24px; border: none; cursor: pointer;
+    font-weight: 500;
+  }
+
+  #save-btn:hover { opacity: .9; }
+  #save-msg { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); opacity: 0; transition: opacity .3s; }
+  #save-msg.show { opacity: 1; }
+  #autosave-note { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--dim); margin-left: auto; }
+
+  /* LEGEND */
+  #legend {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    padding: 20px 28px 100px; max-width: 900px; margin: 0 auto;
+    border-top: 1px solid var(--border);
+  }
+
+  .leg { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+  .leg .lk { background: #1a2600; color: var(--accent); padding: 1px 5px; margin-right: 4px; }
+  .leg .lkr { background: #290000; color: var(--red); padding: 1px 5px; margin-right: 4px; }
+
+  @media(max-width:600px) {
+    #header, #main, #legend { padding-left: 14px; padding-right: 14px; }
+    .day-header { grid-template-columns: 60px 1fr auto; }
+    .day-summary { display: none; }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="eyebrow">12-Week Accountability Log · Phase 1 · Jun 15 – Sep 4, 2026</div>
+  <div class="logo">KAM'S<br><span>LOGBOOK</span></div>
+  <div class="targets">
+    <div class="target-chip"><span class="tl">Calories</span><span class="tv">2,378 kcal</span></div>
+    <div class="target-chip"><span class="tl">Protein</span><span class="tv">175g</span></div>
+    <div class="target-chip"><span class="tl">Steps</span><span class="tv">5,000</span></div>
+    <div class="target-chip"><span class="tl">Sleep</span><span class="tv">7+ hrs</span></div>
+    <div class="target-chip"><span class="tl">Workouts / week</span><span class="tv">5</span></div>
+  </div>
+  <div id="overall">
+    <div class="stat-cell"><div class="sl">Days Logged</div><div class="sv" id="ov-logged">0/84</div></div>
+    <div class="stat-cell"><div class="sl">Workouts</div><div class="sv" id="ov-workouts">0</div></div>
+    <div class="stat-cell"><div class="sl">Cal On Track</div><div class="sv" id="ov-cal">—</div></div>
+    <div class="stat-cell"><div class="sl">Protein On Track</div><div class="sv" id="ov-prot">—</div></div>
+    <div class="stat-cell"><div class="sl">Current Weight</div><div class="sv" id="ov-wt">—</div></div>
+    <div class="stat-cell"><div class="sl">Lost So Far</div><div class="sv" id="ov-lost">—</div></div>
+  </div>
+</div>
+
+<div id="main"></div>
+
+<div id="legend">
+  <span class="leg"><span class="lk">C</span>Calories</span>
+  <span class="leg"><span class="lk">P</span>Protein</span>
+  <span class="leg"><span class="lk">S</span>Steps</span>
+  <span class="leg"><span class="lk">Z</span>Sleep</span>
+  <span class="leg"><span class="lk">W</span>Workout</span>
+  <span class="leg"><span class="lk">green</span>on target</span>
+  <span class="leg"><span class="lkr">red</span>missed</span>
+</div>
+
+<div id="savebar">
+  <button id="save-btn" onclick="saveAll()">Save Progress</button>
+  <span id="save-msg">✓ Saved</span>
+  <span id="autosave-note">Auto-saves as you type</span>
+</div>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────
+const START = new Date("2026-06-15");
+const WEEKS = 12;
+const DAYS  = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const T = { cal: 2378, prot: 175, steps: 5000, sleep: 7 };
+const KEY = "kam_log_v2";
+
+// ─── DATA ──────────────────────────────────────────────────
+function blankDay() {
+  return { cal:"", prot:"", steps:"", workout:false, wtype:"", sleep:"", wake:"", note:"" };
+}
+function blankWeek() {
+  return { weight:"", days: Array.from({length:7}, blankDay) };
+}
+
+let data = [];
+try {
+  const raw = localStorage.getItem(KEY);
+  data = raw ? JSON.parse(raw) : [];
+} catch(e) {}
+while (data.length < WEEKS) data.push(blankWeek());
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+function saveAll() {
+  save();
+  const msg = document.getElementById("save-msg");
+  msg.classList.add("show");
+  setTimeout(() => msg.classList.remove("show"), 2000);
+}
+
+// ─── HELPERS ───────────────────────────────────────────────
+function getDate(wi, di) {
+  const d = new Date(START);
+  d.setDate(d.getDate() + wi*7 + di);
+  return d;
+}
+
+function fmtDate(d) {
+  return d.toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+}
+
+function sleepHours(s, w) {
+  if (!s || !w) return null;
+  const [sh,sm] = s.split(":").map(Number);
+  const [wh,wm] = w.split(":").map(Number);
+  let mins = (wh*60+wm) - (sh*60+sm);
+  if (mins < 0) mins += 1440;
+  return (mins/60).toFixed(1);
+}
+
+function calOk(d) { return d.cal !== "" && Number(d.cal) <= T.cal * 1.05; }
+function protOk(d) { return d.prot !== "" && Number(d.prot) >= T.prot * 0.95; }
+function stepsOk(d) { return d.steps !== "" && Number(d.steps) >= T.steps; }
+function sleepOk(d) { const h = sleepHours(d.sleep, d.wake); return h !== null && Number(h) >= T.sleep; }
+function isLogged(d) { return d.cal !== "" || d.prot !== "" || d.steps !== ""; }
+
+// ─── UPDATE OVERALL ────────────────────────────────────────
+function updateOverall() {
+  const all = data.flatMap(w => w.days);
+  const logged = all.filter(isLogged).length;
+  const workouts = all.filter(d => d.workout).length;
+  const calDays = all.filter(calOk).length;
+  const protDays = all.filter(protOk).length;
+  const weights = data.map(w=>w.weight).filter(Boolean).map(Number);
+  const latest = weights.length ? weights[weights.length-1] : null;
+
+  document.getElementById("ov-logged").textContent = logged+"/84";
+  document.getElementById("ov-workouts").textContent = workouts;
+  document.getElementById("ov-cal").textContent = logged ? Math.round(calDays/logged*100)+"%" : "—";
+  document.getElementById("ov-prot").textContent = logged ? Math.round(protDays/logged*100)+"%" : "—";
+  document.getElementById("ov-wt").textContent = latest ? latest+" lbs" : "—";
+  document.getElementById("ov-lost").textContent = latest ? (240-latest).toFixed(1)+" lbs" : "—";
+}
+
+// ─── WEEK SUMMARY ──────────────────────────────────────────
+function updateWeekSummary(wi) {
+  const w = data[wi];
+  const logged = w.days.filter(isLogged).length;
+  const workouts = w.days.filter(d=>d.workout).length;
+  const calDays = w.days.filter(calOk).length;
+  const protDays = w.days.filter(protOk).length;
+  const stepDays = w.days.filter(stepsOk).length;
+  const calArr = w.days.filter(d=>d.cal!=="").map(d=>Number(d.cal));
+  const protArr = w.days.filter(d=>d.prot!=="").map(d=>Number(d.prot));
+  const avgCal = calArr.length ? Math.round(calArr.reduce((a,b)=>a+b,0)/calArr.length) : null;
+  const avgProt = protArr.length ? Math.round(protArr.reduce((a,b)=>a+b,0)/protArr.length) : null;
+
+  const el = document.getElementById("ws-"+wi);
+  if (!el) return;
+  if (!logged) { el.innerHTML = '<p style="color:#3a3c42;font-family:\'DM Mono\',monospace;font-size:11px;padding:10px 0;">No data logged this week.</p>'; return; }
+
+  el.innerHTML = `
+    <div class="week-summary">
+      ${[
+        ["Days Logged", logged+"/7"],
+        ["Workouts", workouts+"/7"],
+        ["Cal On Target", calDays+"/"+logged+" days"],
+        ["Protein On Target", protDays+"/"+logged+" days"],
+        ["Steps On Target", stepDays+"/"+logged+" days"],
+        ["Avg Calories", avgCal ? avgCal+" kcal" : "—"],
+        ["Avg Protein", avgProt ? avgProt+"g" : "—"],
+        ["Week Weight", w.weight ? w.weight+" lbs" : "—"],
+      ].map(([l,v]) => `<div class="ws-cell"><div class="wsl">${l}</div><div class="wsv">${v}</div></div>`).join("")}
+    </div>
+  `;
+}
+
+// ─── DAY PILLS ─────────────────────────────────────────────
+function pillsHTML(d) {
+  const filled = isLogged(d);
+  if (!filled && !d.workout) return '<span style="color:#3a3c42;font-size:12px;">—</span>';
+  return [
+    { k:"C", ok: calOk(d), f: d.cal !== "" },
+    { k:"P", ok: protOk(d), f: d.prot !== "" },
+    { k:"S", ok: stepsOk(d), f: d.steps !== "" },
+    { k:"Z", ok: sleepOk(d), f: d.sleep !== "" },
+    { k:"W", ok: d.workout, f: true },
+  ].map(p => `<span class="pill ${!p.f ? "" : p.ok ? "ok" : "fail"}">${p.k}</span>`).join("");
+}
+
+// ─── DAY SUMMARY TEXT ──────────────────────────────────────
+function summaryText(d) {
+  const parts = [];
+  if (d.cal) parts.push(`<span class="${calOk(d)?'ok':'fail'}">${Number(d.cal).toLocaleString()} kcal</span>`);
+  if (d.prot) parts.push(`<span class="${protOk(d)?'ok':'fail'}">${d.prot}g prot</span>`);
+  if (d.steps) parts.push(`${Number(d.steps).toLocaleString()} steps`);
+  const h = sleepHours(d.sleep, d.wake);
+  if (h) parts.push(`${h}h sleep`);
+  return parts.join(" · ");
+}
+
+// ─── UPDATE DAY ROW ────────────────────────────────────────
+function updateDayRow(wi, di) {
+  const d = data[wi].days[di];
+  const el = document.getElementById(`dh-${wi}-${di}`);
+  if (!el) return;
+  el.querySelector(".day-pills").innerHTML = pillsHTML(d);
+  el.querySelector(".day-summary").innerHTML = summaryText(d);
+  // Update week header dots too
+  updateWeekDots(wi);
+  updateWeekSummary(wi);
+  updateOverall();
+}
+
+function updateWeekDots(wi) {
+  const el = document.getElementById("wdots-"+wi);
+  if (!el) return;
+  el.innerHTML = data[wi].days.map(d => pillsHTML(d)).join('<span style="width:6px;display:inline-block;"></span>');
+}
+
+function updateWeekWeightDisplay(wi) {
+  const el = document.getElementById("wwt-"+wi);
+  if (!el) return;
+  const w = data[wi].weight;
+  el.textContent = w ? w+" lbs" : "no weight";
+  el.className = "week-wt" + (w ? " filled" : "");
+}
+
+// ─── FIELD CHANGE HANDLERS ─────────────────────────────────
+function onField(wi, di, field, val, feedbackId, checkFn, target) {
+  data[wi].days[di][field] = val;
+  save();
+  updateDayRow(wi, di);
+  if (feedbackId) {
+    const fb = document.getElementById(feedbackId);
+    if (!fb) return;
+    if (val === "") { fb.textContent = ""; return; }
+    const ok = checkFn(data[wi].days[di]);
+    fb.className = "feedback " + (ok ? "ok" : "fail");
+    if (field === "cal") {
+      fb.textContent = ok ? "✓ On target" : (Number(val)-T.cal > 0 ? "+" : "")+(Number(val)-T.cal)+" kcal";
+    } else if (field === "prot") {
+      fb.textContent = ok ? "✓ On target" : (Number(val)-T.prot)+"g from target";
+    } else if (field === "steps") {
+      fb.textContent = ok ? "✓ On target" : (T.steps-Number(val)).toLocaleString()+" short";
+    }
+  }
+}
+
+function onSleep(wi, di, field, val) {
+  data[wi].days[di][field] = val;
+  save();
+  const s = data[wi].days[di].sleep;
+  const w = data[wi].days[di].wake;
+  const h = sleepHours(s, w);
+  const fb = document.getElementById(`sfb-${wi}-${di}`);
+  if (fb) {
+    if (!h) { fb.textContent = ""; }
+    else {
+      const ok = Number(h) >= T.sleep;
+      fb.className = "feedback " + (ok ? "ok" : "fail");
+      fb.textContent = h+"h sleep " + (ok ? "✓" : `(${(T.sleep-Number(h)).toFixed(1)}h short)`);
+    }
+  }
+  updateDayRow(wi, di);
+}
+
+function onWorkout(wi, di, checked) {
+  data[wi].days[di].workout = checked;
+  save();
+  const label = document.getElementById(`wlabel-${wi}-${di}`);
+  if (label) { label.textContent = checked ? "✓ Lifted" : "Rest day"; label.className = checked ? "checked" : ""; }
+  const wtype = document.getElementById(`wtype-${wi}-${di}`);
+  if (wtype) wtype.style.display = checked ? "block" : "none";
+  updateDayRow(wi, di);
+}
+
+function onWeekWeight(wi, val) {
+  data[wi].weight = val;
+  save();
+  updateWeekWeightDisplay(wi);
+  updateWeekSummary(wi);
+  updateOverall();
+}
+
+// ─── TOGGLE ────────────────────────────────────────────────
+function toggleWeek(wi) {
+  const body = document.getElementById("wb-"+wi);
+  const arrow = document.getElementById("wa-"+wi);
+  const open = body.classList.toggle("open");
+  arrow.textContent = open ? "▲" : "▼";
+}
+
+function toggleDay(wi, di) {
+  const form = document.getElementById(`df-${wi}-${di}`);
+  const arrow = document.getElementById(`da-${wi}-${di}`);
+  const open = form.classList.toggle("open");
+  arrow.textContent = open ? "▲" : "▼";
+}
+
+// ─── RENDER ────────────────────────────────────────────────
+function render() {
+  const main = document.getElementById("main");
+  let html = "";
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  for (let wi = 0; wi < WEEKS; wi++) {
+    const w = data[wi];
+    const weekStart = getDate(wi, 0);
+    const weekEnd   = getDate(wi, 6);
+    weekStart.setHours(0,0,0,0);
+    weekEnd.setHours(23,59,59,999);
+    const isCurrent = today >= weekStart && today <= weekEnd;
+    const dateRange = `${fmtDate(getDate(wi,0))} – ${fmtDate(getDate(wi,6))}`;
+
+    html += `
+    <div class="week">
+      <div class="week-header" onclick="toggleWeek(${wi})">
+        <div class="week-label ${isCurrent?'current':''}">Week ${wi+1}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="week-dates">${dateRange}${isCurrent ? ' <span style="font-family:\'DM Mono\',monospace;font-size:9px;letter-spacing:.1em;background:#1a2600;color:#c8f56a;padding:2px 6px;margin-left:6px;">NOW</span>' : ''}</div>
+          <div class="week-dots" id="wdots-${wi}" style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
+        </div>
+        <div class="week-wt" id="wwt-${wi}">${w.weight ? w.weight+' lbs' : 'no weight'}</div>
+        <div class="week-arrow" id="wa-${wi}">▼</div>
+      </div>
+
+      <div class="week-body ${isCurrent?'open':''}" id="wb-${wi}">
+
+        <div class="week-weight-row">
+          <span class="wwr-label">Mon AM Weigh-in (lbs)</span>
+          <input type="number" step="0.1" placeholder="e.g. 238.5"
+            style="width:130px;background:#1c1d20;border:1px solid #2a2b2f;color:#e8e9eb;font-family:'DM Mono',monospace;font-size:12px;padding:6px 10px;outline:none;border-radius:0;"
+            value="${w.weight}"
+            oninput="onWeekWeight(${wi}, this.value)" />
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:#7a7d85;">Weigh fasted, after bathroom</span>
+        </div>
+
+        ${DAYS.map((dayName, di) => {
+          const d = w.days[di];
+          const h = sleepHours(d.sleep, d.wake);
+          return `
+          <div class="day">
+            <div class="day-header" id="dh-${wi}-${di}" onclick="toggleDay(${wi},${di})">
+              <div>
+                <div class="day-name">${dayName}</div>
+                <div class="day-date">${fmtDate(getDate(wi,di))}</div>
+              </div>
+              <div class="day-pills">${pillsHTML(d)}</div>
+              <div class="day-summary">${summaryText(d)}</div>
+              <div class="day-arrow" id="da-${wi}-${di}">▼</div>
+            </div>
+
+            <div class="day-form" id="df-${wi}-${di}">
+              <div class="form-grid">
+
+                <div class="field">
+                  <label>Calories <span>target ${T.cal.toLocaleString()}</span></label>
+                  <input type="number" placeholder="e.g. 2350" value="${d.cal}"
+                    oninput="onField(${wi},${di},'cal',this.value,'cfb-${wi}-${di}',calOk,'cal')" />
+                  <div class="feedback ${d.cal ? (calOk(d)?'ok':'fail') : ''}" id="cfb-${wi}-${di}">
+                    ${d.cal ? (calOk(d) ? '✓ On target' : (Number(d.cal)-T.cal>0?'+':'')+(Number(d.cal)-T.cal)+' kcal') : ''}
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Protein (g) <span>target ${T.prot}g</span></label>
+                  <input type="number" placeholder="e.g. 175" value="${d.prot}"
+                    oninput="onField(${wi},${di},'prot',this.value,'pfb-${wi}-${di}',protOk,'prot')" />
+                  <div class="feedback ${d.prot ? (protOk(d)?'ok':'fail') : ''}" id="pfb-${wi}-${di}">
+                    ${d.prot ? (protOk(d) ? '✓ On target' : (Number(d.prot)-T.prot)+'g from target') : ''}
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Steps <span>target ${T.steps.toLocaleString()}</span></label>
+                  <input type="number" placeholder="e.g. 5200" value="${d.steps}"
+                    oninput="onField(${wi},${di},'steps',this.value,'stfb-${wi}-${di}',stepsOk,'steps')" />
+                  <div class="feedback ${d.steps ? (stepsOk(d)?'ok':'fail') : ''}" id="stfb-${wi}-${di}">
+                    ${d.steps ? (stepsOk(d) ? '✓ On target' : (T.steps-Number(d.steps)).toLocaleString()+' short') : ''}
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Sleep Time (when you slept)</label>
+                  <input type="time" value="${d.sleep}"
+                    onchange="onSleep(${wi},${di},'sleep',this.value)" />
+                </div>
+
+                <div class="field">
+                  <label>Wake Time</label>
+                  <input type="time" value="${d.wake}"
+                    onchange="onSleep(${wi},${di},'wake',this.value)" />
+                  <div class="feedback ${h ? (sleepOk(d)?'ok':'fail') : ''}" id="sfb-${wi}-${di}">
+                    ${h ? h+'h sleep '+(sleepOk(d) ? '✓' : '('+(T.sleep-Number(h)).toFixed(1)+'h short)') : ''}
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Workout</label>
+                  <div class="checkbox-row">
+                    <input type="checkbox" ${d.workout?'checked':''} onchange="onWorkout(${wi},${di},this.checked)" />
+                    <span id="wlabel-${wi}-${di}" class="${d.workout?'checked':''}">${d.workout ? '✓ Lifted' : 'Rest day'}</span>
+                  </div>
+                  <div id="wtype-${wi}-${di}" style="margin-top:8px;display:${d.workout?'block':'none'};">
+                    <input type="text" placeholder="Push / Pull / Legs / Upper / Lower"
+                      value="${d.wtype}"
+                      oninput="data[${wi}].days[${di}].wtype=this.value;save();" />
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="field">
+                <label>Note / How You Felt</label>
+                <textarea placeholder="Energy, hunger, mood, cravings, anything notable..."
+                  oninput="data[${wi}].days[${di}].note=this.value;save();">${d.note}</textarea>
+              </div>
+            </div>
+          </div>
+          `;
+        }).join("")}
+
+        <div id="ws-${wi}" style="margin-top:14px;"></div>
+      </div>
+    </div>
+    `;
+  }
+
+  main.innerHTML = html;
+
+  // Init dots and summaries
+  for (let wi = 0; wi < WEEKS; wi++) {
+    updateWeekDots(wi);
+    updateWeekSummary(wi);
+    updateWeekWeightDisplay(wi);
+  }
+  updateOverall();
+}
+
+// Auto-save on any input (belt + suspenders)
+document.addEventListener("input", () => save());
+document.addEventListener("change", () => save());
+
+render();
+</script>
+</body>
+</html>

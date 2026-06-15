@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Logbook</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <h1>HEALTH<br><span>LOGBOOK</span></h1>
+    <p class="auth-sub">Track calories, workouts & progress — synced to your account</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Sign In</button>
+      <button class="auth-tab" data-tab="register">Register</button>
+    </div>
+    <div id="auth-error" class="auth-error hidden"></div>
+    <form id="login-form">
+      <div class="field"><label>Email</label><input type="email" name="email" required autocomplete="email"></div>
+      <div class="field"><label>Password</label><input type="password" name="password" required autocomplete="current-password"></div>
+      <button type="submit" class="btn full">Sign In</button>
+    </form>
+    <form id="register-form" class="hidden">
+      <div class="field"><label>Name</label><input type="text" name="name" placeholder="Your name"></div>
+      <div class="field"><label>Email</label><input type="email" name="email" required autocomplete="email"></div>
+      <div class="field"><label>Password</label><input type="password" name="password" required minlength="6" autocomplete="new-password"></div>
+      <div class="field"><label>Starting Weight (lbs)</label><input type="number" step="0.1" name="startWeight" placeholder="e.g. 240"></div>
+      <div class="field"><label>Program Start Date</label><input type="date" name="startDate" value="2026-06-15"></div>
+      <button type="submit" class="btn full">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="topbar">
+    <div class="brand">HEALTH <span>LOG</span></div>
+    <div id="nav-tabs">
+      <button class="nav-tab active" data-panel="logbook">Logbook</button>
+      <button class="nav-tab" data-panel="calories">Calorie Log</button>
+      <button class="nav-tab" data-panel="analytics">Analytics</button>
+    </div>
+    <div id="user-menu">
+      <span id="user-name"></span>
+      <button class="btn ghost" id="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <div id="header">
+    <div class="eyebrow" id="program-eyebrow">12-Week Accountability Log</div>
+    <div class="logo" id="user-logo">MY<br><span>LOGBOOK</span></div>
+    <div class="targets" id="targets"></div>
+    <div id="overall">
+      <div class="stat-cell"><div class="sl">Days Logged</div><div class="sv" id="ov-logged">0/84</div></div>
+      <div class="stat-cell"><div class="sl">Workouts</div><div class="sv" id="ov-workouts">0</div></div>
+      <div class="stat-cell"><div class="sl">Cal On Track</div><div class="sv" id="ov-cal">—</div></div>
+      <div class="stat-cell"><div class="sl">Protein On Track</div><div class="sv" id="ov-prot">—</div></div>
+      <div class="stat-cell"><div class="sl">Current Weight</div><div class="sv" id="ov-wt">—</div></div>
+      <div class="stat-cell"><div class="sl">Lost So Far</div><div class="sv" id="ov-lost">—</div></div>
+    </div>
+  </div>
+
+  <div id="panel-logbook" class="panel active">
+    <div id="main"></div>
+    <div id="legend">
+      <span class="leg"><span class="lk">C</span>Calories</span>
+      <span class="leg"><span class="lk">P</span>Protein</span>
+      <span class="leg"><span class="lk">S</span>Steps</span>
+      <span class="leg"><span class="lk">Z</span>Sleep</span>
+      <span class="leg"><span class="lk">W</span>Workout</span>
+      <span class="leg"><span class="lk">green</span>on target</span>
+      <span class="leg"><span class="lkr">red</span>missed</span>
+    </div>
+  </div>
+
+  <div id="panel-calories" class="panel">
+    <div class="cal-header">
+      <h2>Daily Calorie Log</h2>
+      <div class="cal-date-nav">
+        <button id="cal-prev" type="button">‹</button>
+        <span id="cal-date-label"></span>
+        <button id="cal-next" type="button">›</button>
+        <button class="btn ghost" id="cal-today" type="button">Today</button>
+      </div>
+    </div>
+    <div class="cal-totals" id="cal-totals"></div>
+    <div id="meal-sections"></div>
+    <div class="chart-card" style="margin-top:8px;">
+      <h3>Quick Add Meal</h3>
+      <form id="add-meal-form" class="add-meal-form" style="padding:0;border:none;background:transparent;">
+        <div class="form-grid">
+          <div class="field">
+            <label>Meal</label>
+            <select name="mealType" required>
+              <option value="breakfast">Breakfast</option>
+              <option value="lunch">Lunch</option>
+              <option value="dinner">Dinner</option>
+              <option value="snack">Snack</option>
+            </select>
+          </div>
+          <div class="field"><label>Food</label><input name="foodName" required placeholder="e.g. Chicken breast"></div>
+          <div class="field"><label>Calories</label><input type="number" name="calories" required placeholder="e.g. 350"></div>
+          <div class="field"><label>Protein (g)</label><input type="number" step="0.1" name="protein" placeholder="e.g. 45"></div>
+          <div class="field"><label>Carbs (g)</label><input type="number" step="0.1" name="carbs" placeholder="optional"></div>
+          <div class="field"><label>Fat (g)</label><input type="number" step="0.1" name="fat" placeholder="optional"></div>
+          <div class="field"><label>Serving</label><input name="serving" placeholder="e.g. 6 oz"></div>
+        </div>
+        <button type="submit" class="btn">Add Food</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="panel-analytics" class="panel">
+    <div class="analytics-header">
+      <h2>Analytics & Reports</h2>
+      <p>Detailed progress across your program</p>
+    </div>
+    <div id="analytics-content"></div>
+  </div>
+
+  <div id="savebar">
+    <button class="btn" id="save-btn">Save to Cloud</button>
+    <span id="save-msg">✓ Saved</span>
+    <span id="sync-status">Synced</span>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
